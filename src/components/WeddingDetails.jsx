@@ -66,7 +66,7 @@ const WeddingDetails = () => {
     date: "Sunday, Jan 17, 2027",
     events: [{
       title: "The Ceremony",
-      time: "5:30 PM",
+      time: "5:15 PM",
       location: "Hilton Garden",
       description: "Come early to make sure you get a little hat",
       icon: Heart,
