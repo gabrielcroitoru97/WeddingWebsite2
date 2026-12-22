@@ -349,16 +349,23 @@ const WeekendMode = () => {
             </div>
 
             {pwaTab === 'ios' ? (
-              <ol className="font-mono text-xs text-black space-y-1 bg-white border-2 border-black p-2.5">
+              <ol className="font-mono text-xs text-black space-y-1.5 bg-white border-2 border-black p-2.5">
                 <li className="flex items-start gap-1.5">
                   <span className="font-black">1.</span>
                   <span>
-                    Tap the <strong className="inline-flex items-center gap-0.5"><Share className="w-3.5 h-3.5 inline" /> Share</strong> icon in Safari’s bottom bar.
+                    Tap <strong>•••</strong> next to the address bar, then tap{' '}
+                    <strong className="inline-flex items-center gap-0.5">
+                      <Share className="w-3.5 h-3.5 inline" /> Share
+                    </strong>{' '}
+                    <span className="text-gray-600">(or tap Share directly if shown)</span>.
                   </span>
                 </li>
                 <li className="flex items-start gap-1.5">
                   <span className="font-black">2.</span>
-                  <span>Scroll down and tap <strong>“Add to Home Screen”</strong>.</span>
+                  <span>
+                    Scroll down, tap <strong>“Add to Home Screen”</strong>, then tap{' '}
+                    <strong>Add</strong>.
+                  </span>
                 </li>
               </ol>
             ) : (
