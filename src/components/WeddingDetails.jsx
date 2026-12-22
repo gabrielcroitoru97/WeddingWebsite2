@@ -7,7 +7,7 @@ const WeddingDetails = () => {
     date: "Friday, Jan 15, 2027",
     events: [{
       title: "Old City Tour",
-      time: "Morning (exact time TBD)",
+      time: "9:30 AM",
       location: "Meet in Hilton Lobby for Buses",
       description: "Fun Fact: The reason they call it an old city is because it is older than most other cities",
       icon: MapPin,

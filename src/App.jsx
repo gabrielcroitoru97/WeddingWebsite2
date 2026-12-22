@@ -15,6 +15,7 @@ import FAQ from '@/components/FAQ';
 import Pong from '@/components/Pong';
 import { JokePage, MarcoPage, FutureKidsPage } from '@/components/MorePages';
 import Admin from '@/components/Admin';
+import WeekendMode from '@/components/weekend/WeekendMode';
 import { Toaster } from '@/components/ui/toaster';
 
 function App() {
@@ -86,6 +87,7 @@ function App() {
             <Route path="/more/marco" element={<MarcoPage />} />
             <Route path="/more/future-kids" element={<FutureKidsPage />} />
             <Route path="/more/pong" element={<Pong />} />
+            <Route path="/weekend" element={<WeekendMode />} />
             <Route path="/admin" element={<Admin />} />
           </Routes>
         </main>
