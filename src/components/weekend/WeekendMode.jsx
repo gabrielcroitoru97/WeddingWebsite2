@@ -123,8 +123,9 @@ const WeekendMode = () => {
   // Emergency modal state
   const [showEmergencyModal, setShowEmergencyModal] = useState(false);
 
-  // Tick real clock every 30s + listen to online/offline + PWA install prompt
+  // Ensure page always opens at the very top & tick clock every 30s
   useEffect(() => {
+    window.scrollTo(0, 0);
     const interval = setInterval(() => setRealNowMs(Date.now()), 30000);
 
     const handleOnline = () => setIsOnline(true);

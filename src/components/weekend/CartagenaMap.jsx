@@ -72,7 +72,9 @@ const CartagenaMap = ({
   const mapContainerRef = useRef(null);
   const mapInstanceRef = useRef(null);
   const markersLayerRef = useRef(null);
+  const drawerRef = useRef(null);
   const cardRefs = useRef({});
+  const isInitialMountRef = useRef(true);
 
   const filteredLocations =
     activeCategory === 'All'
@@ -161,8 +163,12 @@ const CartagenaMap = ({
     }
   }, [activeCategory]); // Intentionally re-fit on category switch
 
-  // Pan map & scroll horizontal card drawer when selectedLocationId changes
+  // Pan map & scroll horizontal card drawer ONLY when selection changes after initial mount
   useEffect(() => {
+    if (isInitialMountRef.current) {
+      isInitialMountRef.current = false;
+      return;
+    }
     if (!selectedLocationId) return;
 
     const selectedLoc = filteredLocations.find((l) => l.id === selectedLocationId);
@@ -172,12 +178,14 @@ const CartagenaMap = ({
       map.setView([selectedLoc.lat, selectedLoc.lng], targetZoom, { animate: true });
     }
 
+    const drawerEl = drawerRef.current;
     const cardEl = cardRefs.current[selectedLocationId];
-    if (cardEl && typeof cardEl.scrollIntoView === 'function') {
-      cardEl.scrollIntoView({
+    if (drawerEl && cardEl) {
+      const targetLeft =
+        cardEl.offsetLeft - (drawerEl.clientWidth - cardEl.offsetWidth) / 2;
+      drawerEl.scrollTo({
+        left: Math.max(0, targetLeft),
         behavior: 'smooth',
-        inline: 'center',
-        block: 'nearest',
       });
     }
   }, [selectedLocationId, filteredLocations]);
@@ -264,7 +272,10 @@ const CartagenaMap = ({
           </span>
         </div>
 
-        <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory pb-3 -mx-1 px-1">
+        <div
+          ref={drawerRef}
+          className="relative flex gap-3 overflow-x-auto snap-x snap-mandatory pb-3 -mx-1 px-1"
+        >
           {filteredLocations.map((loc, idx) => {
             const isSelected = loc.id === (activeLocation?.id || '');
             const catStyle = CATEGORY_COLORS[loc.category] || {
