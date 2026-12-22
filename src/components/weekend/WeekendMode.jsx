@@ -100,12 +100,7 @@ const WeekendMode = () => {
       return false;
     }
   });
-  const [pwaTab, setPwaTab] = useState(() => {
-    if (typeof navigator !== 'undefined' && /iPhone|iPad|iPod/i.test(navigator.userAgent)) {
-      return 'ios';
-    }
-    return 'android';
-  });
+  const [pwaTab, setPwaTab] = useState('ios');
   const [deferredPrompt, setDeferredPrompt] = useState(null);
   const [isStandalone, setIsStandalone] = useState(false);
 
