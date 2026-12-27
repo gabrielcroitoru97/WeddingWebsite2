@@ -62,6 +62,9 @@ const createNeobrutalistPin = (category, isSelected, index) => {
   });
 };
 
+const DEFAULT_ALL_CENTER = [10.3087, -75.6315];
+const DEFAULT_ALL_ZOOM = 10;
+
 const CartagenaMap = ({
   locations,
   activeCategory,
@@ -74,8 +77,9 @@ const CartagenaMap = ({
   const markersLayerRef = useRef(null);
   const drawerRef = useRef(null);
   const cardRefs = useRef({});
-  const isInitialMountRef = useRef(true);
   const hasInteractedRef = useRef(false);
+  const prevSelectedIdRef = useRef(selectedLocationId);
+  const skipNextSelectionPanRef = useRef(false);
 
   const filteredLocations =
     activeCategory === 'All'
@@ -84,10 +88,20 @@ const CartagenaMap = ({
 
   const fitMapToLocations = (map, locs, animate = true) => {
     if (!map || !locs || locs.length === 0) return;
+
+    // Guard against fitting bounds before the mobile container has settled dimensions
+    // (Leaflet's fitBounds on a 0x0 viewport collapses to maxZoom).
+    const size = map.getSize();
+    if (!size || size.x < 50 || size.y < 50) {
+      map.setView(DEFAULT_ALL_CENTER, DEFAULT_ALL_ZOOM, { animate: false });
+      return;
+    }
+
     if (locs.length === 1) {
       map.setView([locs[0].lat, locs[0].lng], 15, { animate });
       return;
     }
+
     const bounds = L.latLngBounds(locs.map((loc) => [loc.lat, loc.lng]));
     map.fitBounds(bounds, { padding: [26, 26], maxZoom: 15, animate });
   };
@@ -97,8 +111,8 @@ const CartagenaMap = ({
     if (!mapContainerRef.current || mapInstanceRef.current) return;
 
     const map = L.map(mapContainerRef.current, {
-      center: [10.31, -75.63],
-      zoom: 11,
+      center: DEFAULT_ALL_CENTER,
+      zoom: DEFAULT_ALL_ZOOM,
       zoomControl: true,
       scrollWheelZoom: false, // Prevents trapping mobile vertical scroll
       attributionControl: true,
@@ -114,18 +128,28 @@ const CartagenaMap = ({
     mapInstanceRef.current = map;
     markersLayerRef.current = layerGroup;
 
+    map.invalidateSize({ animate: false });
     fitMapToLocations(map, locations, false);
 
-    // Ensure proper tile sizing & centering after mobile/PWA layout settles
-    const timer = setTimeout(() => {
+    const handleSettledResize = () => {
+      if (!mapInstanceRef.current) return;
       map.invalidateSize({ animate: false });
       if (!hasInteractedRef.current) {
         fitMapToLocations(map, locations, false);
       }
-    }, 250);
+    };
+
+    // Ensure proper tile sizing & centering after mobile/PWA layout settles
+    const timer = setTimeout(handleSettledResize, 250);
+    let resizeObserver = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(handleSettledResize);
+      resizeObserver.observe(mapContainerRef.current);
+    }
 
     return () => {
       clearTimeout(timer);
+      if (resizeObserver) resizeObserver.disconnect();
       map.remove();
       mapInstanceRef.current = null;
       markersLayerRef.current = null;
@@ -157,32 +181,28 @@ const CartagenaMap = ({
   }, [filteredLocations, selectedLocationId, onSelectLocation]);
 
   // Fit bounds when category changes so all points in that category are shown
+  const prevCategoryRef = useRef(activeCategory);
   useEffect(() => {
     const map = mapInstanceRef.current;
     if (!map || filteredLocations.length === 0) return;
 
+    if (prevCategoryRef.current === activeCategory) return;
+    prevCategoryRef.current = activeCategory;
+
     if (!filteredLocations.some((l) => l.id === selectedLocationId)) {
+      skipNextSelectionPanRef.current = true;
       onSelectLocation(filteredLocations[0].id);
     }
 
-    fitMapToLocations(map, filteredLocations, !isInitialMountRef.current);
-  }, [activeCategory]); // Intentionally re-fit on category switch
+    fitMapToLocations(map, filteredLocations, true);
+  }, [activeCategory, filteredLocations, selectedLocationId, onSelectLocation]);
 
-  // Pan map & scroll horizontal card drawer ONLY when selection changes after initial mount
+  // Pan map & scroll horizontal card drawer ONLY when selectedLocationId explicitly changes
   useEffect(() => {
-    if (isInitialMountRef.current) {
-      isInitialMountRef.current = false;
-      return;
-    }
-    if (!selectedLocationId) return;
-    hasInteractedRef.current = true;
+    if (prevSelectedIdRef.current === selectedLocationId) return;
+    prevSelectedIdRef.current = selectedLocationId;
 
-    const selectedLoc = filteredLocations.find((l) => l.id === selectedLocationId);
-    const map = mapInstanceRef.current;
-    if (selectedLoc && map) {
-      const targetZoom = selectedLoc.lat < 10.35 ? 12 : Math.max(map.getZoom(), 14);
-      map.setView([selectedLoc.lat, selectedLoc.lng], targetZoom, { animate: true });
-    }
+    if (!selectedLocationId) return;
 
     const drawerEl = drawerRef.current;
     const cardEl = cardRefs.current[selectedLocationId];
@@ -193,6 +213,19 @@ const CartagenaMap = ({
         left: Math.max(0, targetLeft),
         behavior: 'smooth',
       });
+    }
+
+    if (skipNextSelectionPanRef.current) {
+      skipNextSelectionPanRef.current = false;
+      return;
+    }
+
+    hasInteractedRef.current = true;
+    const selectedLoc = filteredLocations.find((l) => l.id === selectedLocationId);
+    const map = mapInstanceRef.current;
+    if (selectedLoc && map) {
+      const targetZoom = selectedLoc.lat < 10.35 ? 12 : Math.max(map.getZoom(), 14);
+      map.setView([selectedLoc.lat, selectedLoc.lng], targetZoom, { animate: true });
     }
   }, [selectedLocationId, filteredLocations]);
 

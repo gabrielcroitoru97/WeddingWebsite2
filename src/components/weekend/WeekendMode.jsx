@@ -108,9 +108,12 @@ const WeekendMode = () => {
   // Emergency modal state
   const [showEmergencyModal, setShowEmergencyModal] = useState(false);
 
-  // Ensure page always opens at the very top & tick clock every 30s
+  // Ensure page always opens at the very top, clean refresh param & tick clock every 30s
   useEffect(() => {
     window.scrollTo(0, 0);
+    if (window.location.search.includes('refresh=')) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.hash);
+    }
     const interval = setInterval(() => setNowMs(Date.now()), 30000);
 
     const handleOnline = () => setIsOnline(true);
@@ -246,17 +249,6 @@ const WeekendMode = () => {
     setIsRefreshing(true);
     try {
       if (navigator.onLine) {
-        if ('serviceWorker' in navigator) {
-          const registrations = await navigator.serviceWorker.getRegistrations();
-          await Promise.all(
-            registrations.map(async (reg) => {
-              await reg.update().catch(() => {});
-              if (reg.waiting) {
-                reg.waiting.postMessage({ type: 'SKIP_WAITING' });
-              }
-            })
-          );
-        }
         if ('caches' in window) {
           const keys = await caches.keys();
           await Promise.all(
@@ -265,9 +257,36 @@ const WeekendMode = () => {
               .map((k) => caches.delete(k))
           );
         }
+        if ('serviceWorker' in navigator) {
+          const registrations = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(
+            registrations.map(async (reg) => {
+              await reg.update().catch(() => {});
+              const candidate = reg.waiting || reg.installing;
+              if (candidate) {
+                if (candidate.state === 'installing') {
+                  await new Promise((resolve) => {
+                    const timeout = setTimeout(resolve, 1500);
+                    candidate.addEventListener('statechange', () => {
+                      if (candidate.state === 'installed' || candidate.state === 'activated') {
+                        clearTimeout(timeout);
+                        resolve();
+                      }
+                    });
+                  });
+                }
+                if (reg.waiting) {
+                  reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+                  await new Promise((resolve) => setTimeout(resolve, 250));
+                }
+              }
+            })
+          );
+        }
       }
     } finally {
-      window.location.reload();
+      // Cache-busting replace ensures iOS standalone PWA skips WebKit's reload disk cache
+      window.location.replace(`/weekend?refresh=${Date.now()}`);
     }
   };
 
