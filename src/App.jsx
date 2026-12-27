@@ -72,7 +72,10 @@ function App() {
       <ScrollToTop />
       <div className="min-h-screen">
         <Header />
-        <main className="pt-20">
+        <main
+          className="pt-20"
+          style={{ paddingTop: 'calc(5rem + env(safe-area-inset-top, 0px))' }}
+        >
           <Routes>
             <Route path="/" element={<Hero />} />
             <Route path="/details" element={<WeddingDetails />} />

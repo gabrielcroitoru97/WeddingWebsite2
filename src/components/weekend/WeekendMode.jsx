@@ -348,49 +348,93 @@ const WeekendMode = () => {
               </button>
             </div>
 
-            {pwaTab === 'ios' ? (
-              <ol className="font-mono text-xs text-black space-y-1.5 bg-white border-2 border-black p-2.5">
-                <li className="flex items-start gap-1.5">
-                  <span className="font-black">1.</span>
-                  <span>
-                    Tap <strong>•••</strong> next to the address bar, then tap{' '}
-                    <strong className="inline-flex items-center gap-0.5">
-                      <Share className="w-3.5 h-3.5 inline" /> Share
-                    </strong>{' '}
-                    <span className="text-gray-600">(or tap Share directly if shown)</span>.
-                  </span>
-                </li>
-                <li className="flex items-start gap-1.5">
-                  <span className="font-black">2.</span>
-                  <span>
-                    Scroll down, tap <strong>“Add to Home Screen”</strong>, then tap{' '}
-                    <strong>Add</strong>.
-                  </span>
-                </li>
-              </ol>
-            ) : (
-              <div className="space-y-2">
-                <ol className="font-mono text-xs text-black space-y-1 bg-white border-2 border-black p-2.5">
-                  <li className="flex items-start gap-1.5">
-                    <span className="font-black">1.</span>
-                    <span>Tap the <strong>⋮ Menu</strong> in Chrome’s top-right corner.</span>
-                  </li>
-                  <li className="flex items-start gap-1.5">
-                    <span className="font-black">2.</span>
-                    <span>Tap <strong>“Install app”</strong> or <strong>“Add to Home screen”</strong>.</span>
-                  </li>
-                </ol>
-                {deferredPrompt && (
-                  <button
-                    type="button"
-                    onClick={triggerNativeInstall}
-                    className="min-h-[44px] w-full bg-yellow-300 border-2 border-black font-mono text-xs font-black uppercase shadow-[3px_3px_0_0_#000]"
-                  >
-                    Tap to Install App Now
-                  </button>
+            <div className="bg-white border-2 border-black p-2.5 flex items-center gap-3">
+              <div className="flex-1 min-w-0">
+                {pwaTab === 'ios' ? (
+                  <ol className="font-mono text-xs text-black space-y-1.5">
+                    <li className="flex items-start gap-1.5">
+                      <span className="font-black">1.</span>
+                      <span>
+                        Tap the{' '}
+                        <span
+                          className="inline-flex items-center justify-center bg-gray-100 border border-black rounded px-1.5 py-0.5 align-middle mx-0.5"
+                          aria-label="three lines menu icon"
+                        >
+                          <svg
+                            viewBox="0 0 16 14"
+                            className="w-3.5 h-3 text-black"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.2"
+                            strokeLinecap="round"
+                          >
+                            <line x1="2" y1="2.5" x2="14" y2="2.5" />
+                            <line x1="2" y1="7" x2="14" y2="7" />
+                            <line x1="2" y1="11.5" x2="9.5" y2="11.5" />
+                          </svg>
+                        </span>{' '}
+                        menu next to the address bar, then tap{' '}
+                        <strong className="inline-flex items-center gap-0.5">
+                          <Share className="w-3.5 h-3.5 inline" /> Share
+                        </strong>{' '}
+                        <span className="text-gray-600">(or tap Share directly if shown)</span>.
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-1.5">
+                      <span className="font-black">2.</span>
+                      <span>
+                        Scroll down, tap <strong>“Add to Home Screen”</strong>, then tap{' '}
+                        <strong>Add</strong>.
+                      </span>
+                    </li>
+                  </ol>
+                ) : (
+                  <div className="space-y-2">
+                    <ol className="font-mono text-xs text-black space-y-1">
+                      <li className="flex items-start gap-1.5">
+                        <span className="font-black">1.</span>
+                        <span>Tap the <strong>⋮ Menu</strong> in Chrome’s top-right corner.</span>
+                      </li>
+                      <li className="flex items-start gap-1.5">
+                        <span className="font-black">2.</span>
+                        <span>Tap <strong>“Install app”</strong> or <strong>“Add to Home screen”</strong>.</span>
+                      </li>
+                    </ol>
+                    {deferredPrompt && (
+                      <button
+                        type="button"
+                        onClick={triggerNativeInstall}
+                        className="min-h-[44px] w-full bg-yellow-300 border-2 border-black font-mono text-xs font-black uppercase shadow-[3px_3px_0_0_#000]"
+                      >
+                        Tap to Install App Now
+                      </button>
+                    )}
+                  </div>
                 )}
               </div>
-            )}
+
+              {/* Crisp Home Screen App Icon Preview */}
+              <div
+                className="shrink-0 w-[94px] flex flex-col items-center"
+                aria-label="Preview of Sasha & Gabriel app icon on Home Screen"
+              >
+                <div className="w-full rounded-lg border-2 border-black bg-gradient-to-b from-sky-400 via-sky-500 to-blue-600 p-2 flex flex-col items-center shadow-[2px_2px_0_0_#000]">
+                  <div className="w-12 h-12 rounded-[12px] overflow-hidden shadow-md bg-[#F7C600]">
+                    <img
+                      src="/icon-192.png"
+                      alt="Sasha & Gabriel Home Screen App Icon"
+                      className="w-full h-full object-cover scale-110"
+                    />
+                  </div>
+                  <span className="mt-1 font-sans text-[10px] font-semibold text-white tracking-tight text-center leading-tight whitespace-nowrap drop-shadow-[0_1px_1px_rgba(0,0,0,0.45)]">
+                    Sasha &amp; Gabriel
+                  </span>
+                </div>
+                <span className="mt-1 font-mono text-[9px] font-black uppercase text-center text-gray-700 leading-tight">
+                  Saves as an app
+                </span>
+              </div>
+            </div>
           </div>
         )}
 

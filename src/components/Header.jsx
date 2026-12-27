@@ -38,7 +38,10 @@ const Header = () => {
   ];
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-yellow-300 border-b-4 border-black shadow-[0_4px_0_0_rgba(0,0,0,1)]">
+    <header
+      className="fixed top-0 left-0 right-0 z-50 bg-yellow-300 border-b-4 border-black shadow-[0_4px_0_0_rgba(0,0,0,1)]"
+      style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
+    >
       <nav className="container mx-auto px-4 py-3">
         <div className="flex items-center justify-between">
           {/* Logo */}
