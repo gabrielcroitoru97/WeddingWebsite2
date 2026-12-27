@@ -75,19 +75,30 @@ const CartagenaMap = ({
   const drawerRef = useRef(null);
   const cardRefs = useRef({});
   const isInitialMountRef = useRef(true);
+  const hasInteractedRef = useRef(false);
 
   const filteredLocations =
     activeCategory === 'All'
       ? locations
       : locations.filter((loc) => loc.category === activeCategory);
 
-  // Initialize Leaflet map once
+  const fitMapToLocations = (map, locs, animate = true) => {
+    if (!map || !locs || locs.length === 0) return;
+    if (locs.length === 1) {
+      map.setView([locs[0].lat, locs[0].lng], 15, { animate });
+      return;
+    }
+    const bounds = L.latLngBounds(locs.map((loc) => [loc.lat, loc.lng]));
+    map.fitBounds(bounds, { padding: [26, 26], maxZoom: 15, animate });
+  };
+
+  // Initialize Leaflet map once framed around ALL pins
   useEffect(() => {
     if (!mapContainerRef.current || mapInstanceRef.current) return;
 
     const map = L.map(mapContainerRef.current, {
-      center: [10.413, -75.553],
-      zoom: 13,
+      center: [10.31, -75.63],
+      zoom: 11,
       zoomControl: true,
       scrollWheelZoom: false, // Prevents trapping mobile vertical scroll
       attributionControl: true,
@@ -103,9 +114,14 @@ const CartagenaMap = ({
     mapInstanceRef.current = map;
     markersLayerRef.current = layerGroup;
 
-    // Ensure proper tile sizing inside animated/responsive layout
+    fitMapToLocations(map, locations, false);
+
+    // Ensure proper tile sizing & centering after mobile/PWA layout settles
     const timer = setTimeout(() => {
-      map.invalidateSize();
+      map.invalidateSize({ animate: false });
+      if (!hasInteractedRef.current) {
+        fitMapToLocations(map, locations, false);
+      }
     }, 250);
 
     return () => {
@@ -132,6 +148,7 @@ const CartagenaMap = ({
       });
 
       marker.on('click', () => {
+        hasInteractedRef.current = true;
         onSelectLocation(loc.id);
       });
 
@@ -139,7 +156,7 @@ const CartagenaMap = ({
     });
   }, [filteredLocations, selectedLocationId, onSelectLocation]);
 
-  // Fit bounds when category changes (frame metro Cartagena cleanly; clicking offshore islands pans to them)
+  // Fit bounds when category changes so all points in that category are shown
   useEffect(() => {
     const map = mapInstanceRef.current;
     if (!map || filteredLocations.length === 0) return;
@@ -148,19 +165,7 @@ const CartagenaMap = ({
       onSelectLocation(filteredLocations[0].id);
     }
 
-    const metroLocs = filteredLocations.filter((loc) => loc.lat >= 10.35);
-    const fitTargets = metroLocs.length > 0 ? metroLocs : filteredLocations;
-
-    if (fitTargets.length === 1) {
-      map.setView([fitTargets[0].lat, fitTargets[0].lng], 15, {
-        animate: true,
-      });
-    } else {
-      const bounds = L.latLngBounds(
-        fitTargets.map((loc) => [loc.lat, loc.lng])
-      );
-      map.fitBounds(bounds, { padding: [32, 32], maxZoom: 15, animate: true });
-    }
+    fitMapToLocations(map, filteredLocations, !isInitialMountRef.current);
   }, [activeCategory]); // Intentionally re-fit on category switch
 
   // Pan map & scroll horizontal card drawer ONLY when selection changes after initial mount
@@ -170,6 +175,7 @@ const CartagenaMap = ({
       return;
     }
     if (!selectedLocationId) return;
+    hasInteractedRef.current = true;
 
     const selectedLoc = filteredLocations.find((l) => l.id === selectedLocationId);
     const map = mapInstanceRef.current;
@@ -215,7 +221,13 @@ const CartagenaMap = ({
               type="button"
               role="tab"
               aria-selected={isActive}
-              onClick={() => onCategoryChange(category)}
+              onClick={() => {
+                if (isActive) {
+                  fitMapToLocations(mapInstanceRef.current, filteredLocations, true);
+                } else {
+                  onCategoryChange(category);
+                }
+              }}
               className={`min-h-[44px] px-3.5 py-2 border-2 border-black font-mono text-xs font-bold uppercase whitespace-nowrap transition-all shrink-0 ${
                 isActive
                   ? 'bg-black text-yellow-300 shadow-[3px_3px_0_0_#f472b6] -translate-y-0.5'
