@@ -256,11 +256,10 @@ export const SCHEDULE_EVENTS: ScheduleEvent[] = [
     startISO: '2027-01-15T22:00:00-05:00',
     endISO: '2027-01-16T00:00:00-05:00',
     displayTime: 'Following Shabbat Dinner',
-    meetingPoint: 'TBD',
+    meetingPoint: 'Tinajero Room',
     locationId: 'hilton-cartagena',
     description:
       'A chance for the friends of the couple to have a few drinks and toast to the bride and groom. Of course all are welcome, but this event is really geared towards the younger crowd',
-    isPlaceholder: true,
     colorClass: 'bg-purple-200',
   },
 
