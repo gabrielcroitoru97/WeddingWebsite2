@@ -5,7 +5,7 @@
  * - Serves offline cached shell on navigation requests when network drops
  */
 
-const CACHE_NAME = 'sg-cartagena-weekend-v5';
+const CACHE_NAME = 'sg-cartagena-weekend-v9';
 const TILE_CACHE_NAME = 'sg-cartagena-tiles-v2';
 
 const PRECACHE_URLS = [

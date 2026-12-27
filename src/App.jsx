@@ -19,8 +19,13 @@ import WeekendMode from '@/components/weekend/WeekendMode';
 import { Toaster } from '@/components/ui/toaster';
 
 function App() {
+  const isStandaloneApp =
+    typeof window !== 'undefined' &&
+    (window.matchMedia?.('(display-mode: standalone)')?.matches ||
+      window.navigator?.standalone === true);
+
   const [isAuthenticated, setIsAuthenticated] = useState(
-    localStorage.getItem('siteAuth') === 'true'
+    localStorage.getItem('siteAuth') === 'true' || isStandaloneApp
   );
   const [passwordInput, setPasswordInput] = useState('');
   const [error, setError] = useState(false);

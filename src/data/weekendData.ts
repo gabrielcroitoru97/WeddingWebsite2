@@ -227,6 +227,8 @@ export const SCHEDULE_EVENTS: ScheduleEvent[] = [
     displayTime: '5:45 PM',
     meetingPoint: 'Hilton Lobby',
     locationId: 'hilton-cartagena',
+    dressCodeBadge: 'Casual',
+    dressCodeKey: 'casual_relaxed',
     description:
       "Join us for lighting candles to bring in Shabbat. Candles will be available after if you'd like to light on your own.",
     colorClass: 'bg-indigo-200',
@@ -272,6 +274,8 @@ export const SCHEDULE_EVENTS: ScheduleEvent[] = [
     displayTime: '8:00 AM',
     meetingPoint: 'Meet in front of the Hotel Santa Teresa',
     locationId: 'hotel-santa-teresa',
+    dressCodeBadge: 'Running / athletic gear, running shoes',
+    dressCodeKey: 'running_athletic',
     description:
       'Easy pace 5 km or 10km group run (~10:00/mi pace) on the walls and streets of the old city. The winner of the 10K get to be picked up in a chair at the reception',
     colorClass: 'bg-orange-200',
@@ -301,6 +305,8 @@ export const SCHEDULE_EVENTS: ScheduleEvent[] = [
     displayTime: '5:45 PM',
     meetingPoint: 'The Beach',
     locationId: 'hilton-cartagena',
+    dressCodeBadge: 'Casual',
+    dressCodeKey: 'casual_relaxed',
     description:
       'An optional brief ceremony to close out Shabbat. Come see our cool, twisty candle',
     colorClass: 'bg-indigo-300',
