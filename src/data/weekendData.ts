@@ -462,20 +462,28 @@ export const CHEAT_SHEET: CheatSheetItem[] = [
     ],
   },
   {
-    id: 'water-sun',
-    title: 'Water & Sun',
-    badge: 'STAY HYDRATED',
+    id: 'general-safety',
+    title: 'General Safety Tips',
+    badge: 'STAY SAFE',
     bullets: [
+      {
+        label: 'Tourist areas:',
+        text: 'Stick to well-populated tourist areas like the Old City, Bocagrande, Getsemaní, and the Rosario Islands.',
+      },
+      {
+        label: 'Valuables:',
+        text: 'Leave jewelry and non-essential valuables locked in the hotel safe when going out into the city.',
+      },
+      {
+        label: 'At night:',
+        text: 'Avoid walking alone at night — stay with a group or take an Uber directly back to the Hilton.',
+      },
       {
         label: 'Drinking water:',
         text: 'Stick strictly to sealed bottled water ("agua sin gas" = still, "con gas" = sparkling). Ice at reputable hotels & recommended restaurants is purified.',
       },
       {
-        label: 'Heat & sun:',
-        text: 'Expect 80–88°F and tropical humidity. Reapply SPF 50+ often, drink electrolytes (available at Farmatodo), and take AC breaks at Centro Comercial La Serrezuela or inside shops.',
-      },
-      {
-        label: 'Street tips:',
+        label: 'Street smarts:',
         text: 'Keep phones and wallets in front pockets in busy plazas and politely say "No, gracias" to persistent street vendors.',
       },
     ],
