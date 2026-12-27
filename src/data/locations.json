@@ -7,7 +7,8 @@
     "lat": 10.3945,
     "lng": -75.5624,
     "shortTag": "Home Base & Main Venue",
-    "tip": "Home base for the wedding weekend — Old City Tour buses, Shabbat, Pool Party, Havdalah, Ceremony, and Reception all happen here."
+    "tip": "Home base for the wedding weekend — Old City Tour buses, Shabbat, Pool Party, Havdalah, Ceremony, and Reception all happen here.",
+    "googleMapsUrl": "https://maps.app.goo.gl/Rp2qQgaiqWR7xT6y9"
   },
   {
     "id": "hotel-santa-teresa",
@@ -17,7 +18,8 @@
     "lat": 10.4225,
     "lng": -75.5528,
     "shortTag": "Sat 8 AM 5K/10K Run Start",
-    "tip": "Saturday 8:00 AM meeting point for the Old City Schvitz 5K & 10K Group Run (~15 min Uber from the Hilton)."
+    "tip": "Saturday 8:00 AM meeting point for the Old City Schvitz 5K & 10K Group Run (~15 min Uber from the Hilton).",
+    "googleMapsUrl": "https://maps.app.goo.gl/rEka2SMhhT33mH9WA"
   },
   {
     "id": "castillo-san-felipe",

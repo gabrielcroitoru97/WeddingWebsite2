@@ -536,7 +536,10 @@ const WeekendMode = () => {
               <div className="grid grid-cols-2 gap-2">
                 {bannerLocation && (
                   <a
-                    href={getGoogleMapsUrl(bannerLocation.lat, bannerLocation.lng)}
+                    href={
+                      bannerLocation.googleMapsUrl ||
+                      getGoogleMapsUrl(bannerLocation.lat, bannerLocation.lng)
+                    }
                     target="_blank"
                     rel="noopener noreferrer"
                     className="min-h-[44px] inline-flex items-center justify-center gap-1.5 bg-black text-yellow-300 font-mono text-xs font-black uppercase px-3 py-2 border-2 border-black shadow-[3px_3px_0_0_#ffffff] active:translate-y-0.5 transition-all"
