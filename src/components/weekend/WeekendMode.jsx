@@ -490,10 +490,12 @@ const WeekendMode = () => {
                   <span>Meet: {bannerState.event.meetingPoint}</span>
                 </div>
 
-                <div className="flex items-start gap-2 font-mono text-xs font-bold text-black">
-                  <Shirt className="w-4 h-4 shrink-0 mt-0.5 text-purple-700" />
-                  <span>Dress Code: {bannerState.event.dressCodeBadge}</span>
-                </div>
+                {bannerState.event.dressCodeBadge && (
+                  <div className="flex items-start gap-2 font-mono text-xs font-bold text-black">
+                    <Shirt className="w-4 h-4 shrink-0 mt-0.5 text-purple-700" />
+                    <span>Dress Code: {bannerState.event.dressCodeBadge}</span>
+                  </div>
+                )}
               </div>
 
               <div className="grid grid-cols-2 gap-2">
@@ -656,10 +658,12 @@ const WeekendMode = () => {
                       <MapPin className="w-4 h-4 shrink-0 mt-0.5 text-pink-600" />
                       <span>Location: {event.meetingPoint}</span>
                     </div>
-                    <div className="flex items-start gap-2 font-mono text-xs font-bold text-black">
-                      <Shirt className="w-4 h-4 shrink-0 mt-0.5 text-purple-700" />
-                      <span>Dress Code: {event.dressCodeBadge}</span>
-                    </div>
+                    {event.dressCodeBadge && (
+                      <div className="flex items-start gap-2 font-mono text-xs font-bold text-black">
+                        <Shirt className="w-4 h-4 shrink-0 mt-0.5 text-purple-700" />
+                        <span>Dress Code: {event.dressCodeBadge}</span>
+                      </div>
+                    )}
                   </div>
                 </div>
               );

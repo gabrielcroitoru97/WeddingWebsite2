@@ -61,9 +61,9 @@ export interface ScheduleEvent {
   meetingPoint: string;
   /** Links to an entry in locations.json for 1-tap "Open in Google Maps" & map highlight */
   locationId: string;
-  /** Exact dress code text from WeddingDetails.jsx */
-  dressCodeBadge: string;
-  dressCodeKey: string;
+  /** Exact dress code text from WeddingDetails.jsx (optional) */
+  dressCodeBadge?: string;
+  dressCodeKey?: string;
   /** Exact description text from WeddingDetails.jsx */
   description: string;
   isOptional?: boolean;
@@ -220,15 +220,12 @@ export const SCHEDULE_EVENTS: ScheduleEvent[] = [
   {
     id: 'fri-candle-lighting',
     dayId: 'fri-jan-15',
-    title: 'Shabbat: Candle lighting',
+    title: 'Shabbat Candle lighting',
     startISO: '2027-01-15T17:45:00-05:00',
     endISO: '2027-01-15T18:15:00-05:00',
     displayTime: '5:45 PM',
     meetingPoint: 'Hilton Lobby',
     locationId: 'hilton-cartagena',
-    dressCodeBadge:
-      'Dressy casual (think tropical: sundresses, linen shirts, guayaberas, short sleeve button downs, etc)',
-    dressCodeKey: 'dressy_casual_tropical',
     description:
       "Join us for lighting candles to bring in Shabbat. Candles will be available after if you'd like to light on your own.",
     colorClass: 'bg-indigo-200',
@@ -251,15 +248,12 @@ export const SCHEDULE_EVENTS: ScheduleEvent[] = [
   {
     id: 'fri-tisch',
     dayId: 'fri-jan-15',
-    title: 'Shabbat: Tisch',
+    title: 'Tisch',
     startISO: '2027-01-15T22:00:00-05:00',
     endISO: '2027-01-16T00:00:00-05:00',
     displayTime: 'Following Shabbat Dinner',
     meetingPoint: 'TBD',
     locationId: 'hilton-cartagena',
-    dressCodeBadge:
-      'Dressy casual (think tropical: sundresses, linen shirts, guayaberas, short sleeve button downs, etc)',
-    dressCodeKey: 'dressy_casual_tropical',
     description:
       'A chance for the friends of the couple to have a few drinks and toast to the bride and groom. Of course all are welcome, but this event is really geared towards the younger crowd',
     isPlaceholder: true,
@@ -276,8 +270,6 @@ export const SCHEDULE_EVENTS: ScheduleEvent[] = [
     displayTime: '8:00 AM',
     meetingPoint: 'Meet in front of the Hotel Santa Teresa',
     locationId: 'hotel-santa-teresa',
-    dressCodeBadge: 'Running / athletic gear, running shoes',
-    dressCodeKey: 'running_athletic',
     description:
       'Easy pace 5 km or 10km group run (~10:00/mi pace) on the walls and streets of the old city. The winner of the 10K get to be picked up in a chair at the reception',
     isOptional: true,
@@ -307,8 +299,6 @@ export const SCHEDULE_EVENTS: ScheduleEvent[] = [
     displayTime: '5:45 PM',
     meetingPoint: 'The Beach',
     locationId: 'hilton-cartagena',
-    dressCodeBadge: 'Casual',
-    dressCodeKey: 'casual_relaxed',
     description:
       'An optional brief ceremony to close out Shabbat. Come see our cool, twisty candle',
     isOptional: true,
@@ -367,7 +357,7 @@ export const CONTACTS: ConciergeContact[] = [
   },
   {
     id: 'hilton-desk',
-    role: 'El Laguito, Av. Almirante Brion',
+    role: 'General Hotel Inquiries',
     name: 'Hilton Front Desk',
     actionType: 'phone',
     phoneDisplay: '+57 605 694 8000',
