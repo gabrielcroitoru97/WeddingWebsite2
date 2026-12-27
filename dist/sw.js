@@ -5,7 +5,7 @@
  * - Serves offline cached shell on navigation requests when network drops
  */
 
-const CACHE_NAME = 'sg-cartagena-weekend-v3';
+const CACHE_NAME = 'sg-cartagena-weekend-v5';
 const TILE_CACHE_NAME = 'sg-cartagena-tiles-v2';
 
 const PRECACHE_URLS = [
@@ -47,6 +47,12 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
@@ -61,15 +67,21 @@ self.addEventListener('fetch', (event) => {
   // Navigation requests (e.g., /weekend, /): Network first with fast fallback to cached shell
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
+      fetch(new Request(request.url, { cache: 'no-cache' }))
         .then((response) => {
           if (response && response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', copy));
+            const copyForIndex = response.clone();
+            const copyForUrl = response.clone();
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put('/index.html', copyForIndex);
+              cache.put(request, copyForUrl);
+            });
           }
           return response;
         })
         .catch(async () => {
+          const cachedExact = await caches.match(request);
+          if (cachedExact) return cachedExact;
           const cachedWeekend = await caches.match('/weekend');
           if (cachedWeekend) return cachedWeekend;
           const cachedIndex = await caches.match('/index.html');

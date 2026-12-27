@@ -17,10 +17,10 @@ import {
   X,
   Wifi,
   WifiOff,
-  CalendarClock,
   Navigation,
   ArrowLeft,
   Sparkles,
+  RefreshCw,
 } from 'lucide-react';
 import CartagenaMap, { getGoogleMapsUrl } from './CartagenaMap';
 import {
@@ -72,25 +72,15 @@ const formatRelativeStart = (startMs, nowMs) => {
   return days === 1 ? 'Tomorrow' : `In ${days} days`;
 };
 
-const PREVIEW_PRESETS = [
-  { label: 'Fri • 9:00 AM (Pre-Tour)', value: '2027-01-15T09:00' },
-  { label: 'Fri • 5:50 PM (Candles)', value: '2027-01-15T17:50' },
-  { label: 'Sat • 7:45 AM (5K/10K)', value: '2027-01-16T07:45' },
-  { label: 'Sat • 1:30 PM (Pool)', value: '2027-01-16T13:30' },
-  { label: 'Sun • 5:20 PM (Ceremony)', value: '2027-01-17T17:20' },
-  { label: 'Mon • Post-Wedding', value: '2027-01-18T11:00' },
-];
-
 const WeekendMode = () => {
-  // Live clock ticking every 30s + optional preview override
-  const [realNowMs, setRealNowMs] = useState(() => Date.now());
-  const [previewDateTime, setPreviewDateTime] = useState(''); // 'YYYY-MM-DDTHH:mm' in Bogota
-  const [showPreviewControls, setShowPreviewControls] = useState(false);
+  // Live clock ticking every 30s (America/Bogota UTC-5)
+  const [nowMs, setNowMs] = useState(() => Date.now());
 
-  // Offline / online status indicator
+  // Offline / online status indicator & refresh state
   const [isOnline, setIsOnline] = useState(
     typeof navigator !== 'undefined' ? navigator.onLine : true
   );
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
   // PWA install / "Save to Home Screen" banner state
   const [pwaDismissed, setPwaDismissed] = useState(() => {
@@ -121,7 +111,7 @@ const WeekendMode = () => {
   // Ensure page always opens at the very top & tick clock every 30s
   useEffect(() => {
     window.scrollTo(0, 0);
-    const interval = setInterval(() => setRealNowMs(Date.now()), 30000);
+    const interval = setInterval(() => setNowMs(Date.now()), 30000);
 
     const handleOnline = () => setIsOnline(true);
     const handleOffline = () => setIsOnline(false);
@@ -157,15 +147,6 @@ const WeekendMode = () => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [showEmergencyModal]);
 
-  // Effective current epoch ms in America/Bogota (UTC-5)
-  const effectiveNowMs = useMemo(() => {
-    if (previewDateTime) {
-      const parsed = Date.parse(`${previewDateTime}:00-05:00`);
-      if (!Number.isNaN(parsed)) return parsed;
-    }
-    return realNowMs;
-  }, [previewDateTime, realNowMs]);
-
   // Lookup map for locations by ID
   const locationsById = useMemo(() => {
     const map = {};
@@ -184,7 +165,7 @@ const WeekendMode = () => {
     const activeIndex = sorted.findIndex((evt) => {
       const start = Date.parse(evt.startISO);
       const end = Date.parse(evt.endISO);
-      return effectiveNowMs >= start && effectiveNowMs <= end;
+      return nowMs >= start && nowMs <= end;
     });
 
     if (activeIndex !== -1) {
@@ -195,7 +176,7 @@ const WeekendMode = () => {
       };
     }
 
-    const nextEvent = sorted.find((evt) => Date.parse(evt.startISO) > effectiveNowMs);
+    const nextEvent = sorted.find((evt) => Date.parse(evt.startISO) > nowMs);
     if (nextEvent) {
       return {
         mode: 'next',
@@ -209,18 +190,18 @@ const WeekendMode = () => {
       event: null,
       followingEvent: null,
     };
-  }, [effectiveNowMs]);
+  }, [nowMs]);
 
-  // Sync default schedule day tab when date changes (or preview changes)
+  // Sync default schedule day tab to current day in Bogota (or next upcoming event day)
   useEffect(() => {
-    const todayISO = getBogotaDateISO(effectiveNowMs);
+    const todayISO = getBogotaDateISO(nowMs);
     const matchingDay = SCHEDULE_DAYS.find((d) => d.dateISO === todayISO);
     if (matchingDay) {
       setActiveDayId(matchingDay.id);
     } else if (bannerState.event) {
       setActiveDayId(bannerState.event.dayId);
     }
-  }, [effectiveNowMs, bannerState.event]);
+  }, [nowMs, bannerState.event]);
 
   const dismissPwaBanner = () => {
     setPwaDismissed(true);
@@ -261,6 +242,35 @@ const WeekendMode = () => {
     ? locationsById[bannerState.event.locationId]
     : null;
 
+  const handleRefreshApp = async () => {
+    setIsRefreshing(true);
+    try {
+      if (navigator.onLine) {
+        if ('serviceWorker' in navigator) {
+          const registrations = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(
+            registrations.map(async (reg) => {
+              await reg.update().catch(() => {});
+              if (reg.waiting) {
+                reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+              }
+            })
+          );
+        }
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(
+            keys
+              .filter((k) => k.startsWith('sg-cartagena-weekend'))
+              .map((k) => caches.delete(k))
+          );
+        }
+      }
+    } finally {
+      window.location.reload();
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#FFFDF5] pb-16 overflow-x-hidden">
       <Helmet>
@@ -277,18 +287,24 @@ const WeekendMode = () => {
               Wedding Weekend Mode
             </div>
             <p className="font-mono text-[11px] font-bold text-gray-800 mt-1">
-              {formatBogotaTime(effectiveNowMs)} • {WEEKEND_CONFIG.timezoneLabel}
-              {previewDateTime && (
-                <span className="ml-1.5 bg-pink-300 text-black border border-black px-1 py-0.2 font-black uppercase">
-                  Preview
-                </span>
-              )}
+              {formatBogotaTime(nowMs)} • {WEEKEND_CONFIG.timezoneLabel}
             </p>
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={handleRefreshApp}
+              disabled={isRefreshing}
+              aria-label="Refresh app to check for updates"
+              title="Refresh weekend guide"
+              className="min-h-[36px] inline-flex items-center gap-1 px-2.5 py-1 border-2 border-black bg-white hover:bg-yellow-100 active:translate-y-0.5 font-mono text-[10px] font-black uppercase text-black shadow-[2px_2px_0_0_#000] transition-all"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+              <span>{isRefreshing ? 'Updating' : 'Refresh'}</span>
+            </button>
             <span
-              className={`inline-flex items-center gap-1 px-2 py-1 border-2 border-black font-mono text-[10px] font-black uppercase ${
+              className={`min-h-[36px] inline-flex items-center gap-1 px-2 py-1 border-2 border-black font-mono text-[10px] font-black uppercase ${
                 isOnline ? 'bg-green-200 text-black' : 'bg-orange-300 text-black'
               }`}
               title={isOnline ? 'Connected' : 'Offline — using saved weekend guide'}
@@ -460,7 +476,7 @@ const WeekendMode = () => {
                     ? 'In Progress'
                     : formatRelativeStart(
                         Date.parse(bannerState.event.startISO),
-                        effectiveNowMs
+                        nowMs
                       )}
                 </span>
               </div>
@@ -640,9 +656,9 @@ const WeekendMode = () => {
                         {bannerState.mode === 'now' ? 'Now' : 'Next'}
                       </span>
                     )}
-                    {event.isOptional && (
+                    {event.isCoreEvent && (
                       <span className="bg-white text-black border border-black font-mono text-[10px] font-bold uppercase px-1.5 py-0.5">
-                        Optional
+                        Main Event
                       </span>
                     )}
                   </div>
@@ -823,76 +839,17 @@ const WeekendMode = () => {
           </div>
         </section>
 
-        {/* Footer & Subtle Dev "Preview Date/Time" Toggle */}
-        <footer className="pt-4 border-t-4 border-black space-y-4">
-          <div className="flex items-center justify-between gap-2">
-            <Link
-              to="/"
-              className="min-h-[44px] inline-flex items-center gap-1.5 bg-white border-2 border-black px-3 py-2 font-mono text-xs font-black uppercase shadow-[3px_3px_0_0_#000]"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Main Site
-            </Link>
+        {/* Footer */}
+        <footer className="pt-4 border-t-4 border-black space-y-3 text-center">
+          <Link
+            to="/"
+            className="min-h-[44px] inline-flex items-center gap-1.5 bg-white border-2 border-black px-4 py-2 font-mono text-xs font-black uppercase shadow-[3px_3px_0_0_#000]"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Back to Main Wedding Site
+          </Link>
 
-            <button
-              type="button"
-              onClick={() => setShowPreviewControls((v) => !v)}
-              className="min-h-[44px] inline-flex items-center gap-1.5 bg-gray-100 hover:bg-gray-200 border-2 border-black px-3 py-2 font-mono text-[11px] font-bold uppercase text-black"
-            >
-              <CalendarClock className="w-4 h-4" />
-              {showPreviewControls ? 'Hide Time Preview' : 'Preview Date/Time'}
-            </button>
-          </div>
-
-          {showPreviewControls && (
-            <div className="bg-white border-4 border-black p-4 shadow-[5px_5px_0_0_#000] space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-xs font-black uppercase text-black">
-                  Test “Happening Next” (Bogota UTC-5)
-                </span>
-                {previewDateTime && (
-                  <button
-                    type="button"
-                    onClick={() => setPreviewDateTime('')}
-                    className="min-h-[32px] bg-red-200 border border-black px-2 py-1 font-mono text-[10px] font-black uppercase"
-                  >
-                    Reset Live
-                  </button>
-                )}
-              </div>
-
-              <div className="grid grid-cols-2 gap-1.5">
-                {PREVIEW_PRESETS.map((preset) => (
-                  <button
-                    key={preset.value}
-                    type="button"
-                    onClick={() => setPreviewDateTime(preset.value)}
-                    className={`min-h-[40px] px-2 py-1.5 border-2 border-black font-mono text-[11px] font-bold text-left ${
-                      previewDateTime === preset.value
-                        ? 'bg-black text-yellow-300'
-                        : 'bg-yellow-50 text-black'
-                    }`}
-                  >
-                    {preset.label}
-                  </button>
-                ))}
-              </div>
-
-              <div>
-                <label className="block font-mono text-[11px] font-bold uppercase text-gray-700 mb-1">
-                  Custom Bogota Date/Time:
-                </label>
-                <input
-                  type="datetime-local"
-                  value={previewDateTime}
-                  onChange={(e) => setPreviewDateTime(e.target.value)}
-                  className="w-full min-h-[44px] border-2 border-black px-3 py-2 font-mono text-xs font-bold bg-white"
-                />
-              </div>
-            </div>
-          )}
-
-          <p className="text-center font-mono text-[11px] font-bold text-gray-600">
+          <p className="font-mono text-[11px] font-bold text-gray-600">
             Sasha & Gabriel • Cartagena, Colombia • Jan 15–17, 2027
           </p>
         </footer>

@@ -66,7 +66,7 @@ export interface ScheduleEvent {
   dressCodeKey?: string;
   /** Exact description text from WeddingDetails.jsx */
   description: string;
-  isOptional?: boolean;
+  isCoreEvent?: boolean;
   /** True when time/location still uses a placeholder/TBD waiting on final confirmation */
   isPlaceholder?: boolean;
   colorClass: string;
@@ -215,6 +215,7 @@ export const SCHEDULE_EVENTS: ScheduleEvent[] = [
     dressCodeKey: 'casual_walking',
     description:
       'Fun Fact: The reason they call it an old city is because it is older than most other cities',
+    isCoreEvent: true,
     colorClass: 'bg-pink-200',
   },
   {
@@ -243,6 +244,7 @@ export const SCHEDULE_EVENTS: ScheduleEvent[] = [
       'Dressy casual (think tropical: sundresses, linen shirts, guayaberas, short sleeve button downs, etc)',
     dressCodeKey: 'dressy_casual_tropical',
     description: '18th person to show up gets to say the Hamotzi',
+    isCoreEvent: true,
     colorClass: 'bg-indigo-200',
   },
   {
@@ -272,7 +274,6 @@ export const SCHEDULE_EVENTS: ScheduleEvent[] = [
     locationId: 'hotel-santa-teresa',
     description:
       'Easy pace 5 km or 10km group run (~10:00/mi pace) on the walls and streets of the old city. The winner of the 10K get to be picked up in a chair at the reception',
-    isOptional: true,
     colorClass: 'bg-orange-200',
   },
   {
@@ -288,6 +289,7 @@ export const SCHEDULE_EVENTS: ScheduleEvent[] = [
     dressCodeKey: 'pool_attire',
     description:
       "The Hilton has an artificial body of water 30 ft from a natural body of water, you'll have to see it to believe it",
+    isCoreEvent: true,
     colorClass: 'bg-cyan-200',
   },
   {
@@ -301,7 +303,6 @@ export const SCHEDULE_EVENTS: ScheduleEvent[] = [
     locationId: 'hilton-cartagena',
     description:
       'An optional brief ceremony to close out Shabbat. Come see our cool, twisty candle',
-    isOptional: true,
     colorClass: 'bg-indigo-300',
   },
 
@@ -318,6 +319,7 @@ export const SCHEDULE_EVENTS: ScheduleEvent[] = [
     dressCodeBadge: 'Cocktail/ formal (suits, dresses)',
     dressCodeKey: 'tropical_formal',
     description: 'Come early to make sure you get a little hat',
+    isCoreEvent: true,
     colorClass: 'bg-green-200',
   },
   {
@@ -333,6 +335,7 @@ export const SCHEDULE_EVENTS: ScheduleEvent[] = [
     dressCodeKey: 'tropical_formal',
     description:
       "If you haven't seen a Latino Jewish Hora, make sure you bring closed toed shoes. And maybe a mouth guard. And make sure your health and life insurances are up to date",
+    isCoreEvent: true,
     colorClass: 'bg-purple-200',
   },
 ];
@@ -390,13 +393,13 @@ export const EMERGENCY_INFO = {
     {
       name: 'Clínica Medihelp Services (Recommended Private Clinic)',
       address: 'Carrera 6 in Bocagrande (~5 mins from Hilton)',
-      phone: '+57 605 693 0009 [VERIFY]',
+      phone: '+57 605 693 0009', // Verify clinic direct number if needed
       mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Cl%C3%ADnica%20Medihelp%20Services%2C%20Cartagena%2C%20Colombia',
     },
     {
       name: 'Hospital Bocagrande',
       address: 'Heart of Bocagrande near beachfront (~6 mins from Hilton)',
-      phone: '+57 605 665 5270 [VERIFY]',
+      phone: '+57 605 665 5270', // Verify hospital direct number if needed
       mapsUrl: 'https://maps.app.goo.gl/feF6Z1WZVr3KNUG58',
     },
   ],
